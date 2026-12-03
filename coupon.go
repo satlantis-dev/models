@@ -59,7 +59,7 @@ func (Coupon) TableName() string {
 }
 
 // CouponRedemption records a single use of a Coupon. TargetScope/TargetID
-// identify what was actually paid for - a CalendarEventTicketOrder ID (event
+// identify what was actually paid for - a CalendarEventOrder ID (event
 // or calendar scope), a CommunityMembershipPayment ID (community scope), or
 // a PlanPayment ID (plan scope) - as a generic polymorphic pair rather than
 // one nullable FK per target type, so a new coupon-consuming domain doesn't
