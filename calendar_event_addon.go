@@ -39,6 +39,9 @@ type CalendarEventAddon struct {
 	// TicketTypeIDs optionally limits the add-on to holders of these CalendarEventTicketType IDs;
 	// empty/nil offers it with any ticket.
 	TicketTypeIDs pq.Int32Array `gorm:"type:integer[]" json:"ticketTypeIds,omitempty"`
+	// HandOverAtCheckIn marks the add-on handed over when the buyer's ticket is checked in (a welcome
+	// drink, a wristband), instead of staff setting it.
+	HandOverAtCheckIn bool `gorm:"not null;default:false" json:"handOverAtCheckIn"`
 
 	CreatedByID *uint          `json:"-"`
 	CreatedBy   *Account       `gorm:"foreignKey:CreatedByID;constraint:OnDelete:SET NULL" json:"-"`
