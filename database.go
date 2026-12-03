@@ -37,6 +37,8 @@ var DatabaseModels = []interface{}{
 	CalendarEventTag{},
 	CalendarEventTicketType{},
 	CalendarEventTicket{},
+	Product{},
+	CalendarEventAddon{},
 	CalendarEventOrder{},
 	CalendarEventOrderItem{},
 	CalendarEventOrderPayment{},
