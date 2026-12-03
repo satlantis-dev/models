@@ -46,30 +46,40 @@ type CalendarEventOrderPayment struct {
 	OnchainConfirmations     *int                `json:"onchainConfirmations,omitempty"`
 	OnchainReceivedSats      *int64              `gorm:"type:bigint" json:"onchainReceivedSats,omitempty"`
 	PaymentProviderReference *string             `gorm:"index" json:"paymentProviderReference"`
-	Metadata                 *datatypes.JSON     `gorm:"type:jsonb" json:"metadata,omitempty"`
-	PaidAt                   *time.Time          `json:"paidAt,omitempty"`
-	ExpiredAt                *time.Time          `json:"expiredAt,omitempty"`
-	ExpiresAt                *time.Time          `json:"expiresAt,omitempty"`
-	FailedAt                 *time.Time          `json:"failedAt,omitempty"`
-	RefundedAt               *time.Time          `json:"refundedAt,omitempty"`
-	CancelledAt              *time.Time          `json:"cancelledAt,omitempty"`
-	CreatedAt                time.Time           `json:"createdAt"`
-	UpdatedAt                time.Time           `json:"updatedAt"`
-	DeletedAt                gorm.DeletedAt      `gorm:"index" json:"-"`
+	// Offline fields, for door sales paid in cash or another offline way and marked paid by
+	// event staff (RecordedByID).
+	OfflinePaymentMethod *OfflinePaymentMethod `gorm:"type:varchar(32)" json:"offlinePaymentMethod,omitempty"`
+	OfflinePaymentDate   *time.Time            `gorm:"type:date" json:"offlinePaymentDate,omitempty"`
+	RecordedByID         *uint                 `json:"recordedById,omitempty"`
+	RecordedBy           *Account              `gorm:"foreignKey:RecordedByID;constraint:OnDelete:SET NULL" json:"-"`
+	Metadata             *datatypes.JSON       `gorm:"type:jsonb" json:"metadata,omitempty"`
+	PaidAt               *time.Time            `json:"paidAt,omitempty"`
+	ExpiredAt            *time.Time            `json:"expiredAt,omitempty"`
+	ExpiresAt            *time.Time            `json:"expiresAt,omitempty"`
+	FailedAt             *time.Time            `json:"failedAt,omitempty"`
+	RefundedAt           *time.Time            `json:"refundedAt,omitempty"`
+	CancelledAt          *time.Time            `json:"cancelledAt,omitempty"`
+	CreatedAt            time.Time             `json:"createdAt"`
+	UpdatedAt            time.Time             `json:"updatedAt"`
+	DeletedAt            gorm.DeletedAt        `gorm:"index" json:"-"`
 }
 
 // CalendarEventOrderRefund represents a refund for an event order
 type CalendarEventOrderRefund struct {
-	ID           uint                 `gorm:"primarykey" json:"id"`
-	OrderID      uint                 `gorm:"not null;index" json:"orderId"`
-	Order        *CalendarEventOrder  `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"-"`
-	TicketID     *uint                `gorm:"index" json:"ticketId,omitempty"`
-	Ticket       *CalendarEventTicket `gorm:"foreignKey:TicketID;constraint:OnDelete:SET NULL" json:"ticket,omitempty"`
-	Amount       int64                `gorm:"not null" json:"amount"`
-	Fee          int64                `gorm:"type:bigint;default:0" json:"fee"`
-	Currency     OrderCurrency        `gorm:"not null" json:"currency"`
-	Status       RefundStatus         `gorm:"not null;default:'pending'" json:"status"`
-	RefundMethod RefundMethod         `gorm:"not null" json:"refundMethod"`
+	ID       uint                 `gorm:"primarykey" json:"id"`
+	OrderID  uint                 `gorm:"not null;index" json:"orderId"`
+	Order    *CalendarEventOrder  `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"-"`
+	TicketID *uint                `gorm:"index" json:"ticketId,omitempty"`
+	Ticket   *CalendarEventTicket `gorm:"foreignKey:TicketID;constraint:OnDelete:SET NULL" json:"ticket,omitempty"`
+	// OrderItemID and Quantity are set when the refund is for units of an add-on line.
+	OrderItemID  *uint                   `gorm:"index" json:"orderItemId,omitempty"`
+	OrderItem    *CalendarEventOrderItem `gorm:"foreignKey:OrderItemID;constraint:OnDelete:SET NULL" json:"-"`
+	Quantity     *uint                   `json:"quantity,omitempty"`
+	Amount       int64                   `gorm:"not null" json:"amount"`
+	Fee          int64                   `gorm:"type:bigint;default:0" json:"fee"`
+	Currency     OrderCurrency           `gorm:"not null" json:"currency"`
+	Status       RefundStatus            `gorm:"not null;default:'pending'" json:"status"`
+	RefundMethod RefundMethod            `gorm:"not null" json:"refundMethod"`
 
 	LightningAddress     *string `json:"lightningAddress,omitempty"`
 	LightningPaymentHash *string `json:"lightningPaymentHash,omitempty"`
@@ -112,11 +122,17 @@ type CalendarEventOrder struct {
 }
 
 type CalendarEventOrderItem struct {
-	ID                    uint                              `gorm:"primaryKey" json:"id"`
-	OrderID               uint                              `gorm:"not null;index" json:"orderId"`
-	Order                 *CalendarEventOrder               `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"order,omitempty"`
-	TicketTypeID          uint                              `gorm:"not null;index" json:"ticketTypeId"`
+	ID      uint                `gorm:"primaryKey" json:"id"`
+	OrderID uint                `gorm:"not null;index" json:"orderId"`
+	Order   *CalendarEventOrder `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"order,omitempty"`
+	// An item is either a ticket line (TicketTypeID set) or an add-on line (ProductID and
+	// CalendarEventAddonID set), never both.
+	TicketTypeID          *uint                             `gorm:"index;check:chk_calendar_event_ticket_order_items_kind,(ticket_type_id IS NULL) <> (product_id IS NULL)" json:"ticketTypeId"`
 	TicketType            *CalendarEventTicketType          `gorm:"foreignKey:TicketTypeID;constraint:OnDelete:CASCADE" json:"ticketType,omitempty"`
+	ProductID             *uint                             `gorm:"index;check:chk_calendar_event_ticket_order_items_addon,(product_id IS NULL) = (calendar_event_addon_id IS NULL)" json:"productId,omitempty"`
+	Product               *Product                          `gorm:"foreignKey:ProductID;constraint:OnDelete:RESTRICT" json:"product,omitempty"`
+	CalendarEventAddonID  *uint                             `gorm:"index" json:"calendarEventAddonId,omitempty"`
+	CalendarEventAddon    *CalendarEventAddon               `gorm:"foreignKey:CalendarEventAddonID;constraint:OnDelete:RESTRICT" json:"calendarEventAddon,omitempty"`
 	Quantity              uint                              `json:"quantity"`
 	PriceEach             int64                             `gorm:"type:bigint" json:"priceEach"`
 	Currency              OrderCurrency                     `gorm:"type:varchar(8)" json:"currency"`
@@ -132,9 +148,13 @@ type CalendarEventOrderItem struct {
 	Coupon                *Coupon                           `gorm:"foreignKey:CouponID;constraint:OnDelete:SET NULL" json:"coupon,omitempty"`
 	CouponDiscountAmount  *int64                            `gorm:"type:bigint" json:"couponDiscountAmount,omitempty"`
 	CouponDiscountPercent *uint                             `json:"couponDiscountPercent,omitempty"`
-	CreatedAt             time.Time                         `json:"-"`
-	UpdatedAt             time.Time                         `json:"-"`
-	DeletedAt             gorm.DeletedAt                    `gorm:"index" json:"-"`
+	// FulfilledQuantity counts the add-on units handed over (always 0 for ticket lines, whose
+	// tickets are checked in instead); FulfilledAt is when it last changed.
+	FulfilledQuantity uint           `gorm:"not null;default:0" json:"fulfilledQuantity"`
+	FulfilledAt       *time.Time     `json:"fulfilledAt,omitempty"`
+	CreatedAt         time.Time      `json:"-"`
+	UpdatedAt         time.Time      `json:"-"`
+	DeletedAt         gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 type CalendarEventTicket struct {
@@ -154,28 +174,30 @@ type CalendarEventTicket struct {
 }
 
 type CalendarEventOrderPaymentDTO struct {
-	ID                       uint                `json:"id"`
-	OrderID                  uint                `json:"orderId"`
-	Order                    *CalendarEventOrder `json:"order,omitempty"`
-	PaymentMethod            PaymentMethod       `json:"paymentMethod"`
-	Status                   PaymentStatus       `json:"status"`
-	Amount                   int64               `json:"amount"` // Cents for fiat, sats for BTC/Lightning
-	Currency                 OrderCurrency       `json:"currency"`
-	ExchangeRate             *float64            `json:"exchangeRate"`
-	LightningPreimage        *string             `json:"lightningPreimage,omitempty"`
-	LightningProvider        *string             `json:"lightningProvider,omitempty"`
-	LightningProviderTxID    *string             `json:"lightningProviderTxId,omitempty"`
-	OnchainAddress           *string             `json:"onchainAddress,omitempty"`
-	OnchainTxID              *string             `json:"onchainTxId,omitempty"`
-	OnchainConfirmations     *int                `json:"onchainConfirmations,omitempty"`
-	OnchainReceivedSats      *int64              `json:"onchainReceivedSats,omitempty"`
-	PaymentProviderReference *string             `json:"paymentProviderReference"`
-	PaidAt                   *time.Time          `json:"paidAt,omitempty"`
-	ExpiredAt                *time.Time          `json:"expiredAt,omitempty"`
-	ExpiresAt                *time.Time          `json:"expiresAt,omitempty"`
-	FailedAt                 *time.Time          `json:"failedAt,omitempty"`
-	RefundedAt               *time.Time          `json:"refundedAt,omitempty"`
-	CancelledAt              *time.Time          `json:"cancelledAt,omitempty"`
+	ID                       uint                  `json:"id"`
+	OrderID                  uint                  `json:"orderId"`
+	Order                    *CalendarEventOrder   `json:"order,omitempty"`
+	PaymentMethod            PaymentMethod         `json:"paymentMethod"`
+	Status                   PaymentStatus         `json:"status"`
+	Amount                   int64                 `json:"amount"` // Cents for fiat, sats for BTC/Lightning
+	Currency                 OrderCurrency         `json:"currency"`
+	ExchangeRate             *float64              `json:"exchangeRate"`
+	LightningPreimage        *string               `json:"lightningPreimage,omitempty"`
+	LightningProvider        *string               `json:"lightningProvider,omitempty"`
+	LightningProviderTxID    *string               `json:"lightningProviderTxId,omitempty"`
+	OnchainAddress           *string               `json:"onchainAddress,omitempty"`
+	OnchainTxID              *string               `json:"onchainTxId,omitempty"`
+	OnchainConfirmations     *int                  `json:"onchainConfirmations,omitempty"`
+	OnchainReceivedSats      *int64                `json:"onchainReceivedSats,omitempty"`
+	PaymentProviderReference *string               `json:"paymentProviderReference"`
+	OfflinePaymentMethod     *OfflinePaymentMethod `json:"offlinePaymentMethod,omitempty"`
+	OfflinePaymentDate       *time.Time            `json:"offlinePaymentDate,omitempty"`
+	PaidAt                   *time.Time            `json:"paidAt,omitempty"`
+	ExpiredAt                *time.Time            `json:"expiredAt,omitempty"`
+	ExpiresAt                *time.Time            `json:"expiresAt,omitempty"`
+	FailedAt                 *time.Time            `json:"failedAt,omitempty"`
+	RefundedAt               *time.Time            `json:"refundedAt,omitempty"`
+	CancelledAt              *time.Time            `json:"cancelledAt,omitempty"`
 }
 
 // The event order types were named CalendarEventTicketOrder* before orders could hold more than
@@ -220,6 +242,8 @@ func (payment CalendarEventOrderPayment) ToDTO() *CalendarEventOrderPaymentDTO {
 		OnchainConfirmations:     payment.OnchainConfirmations,
 		OnchainReceivedSats:      payment.OnchainReceivedSats,
 		PaymentProviderReference: payment.PaymentProviderReference,
+		OfflinePaymentMethod:     payment.OfflinePaymentMethod,
+		OfflinePaymentDate:       payment.OfflinePaymentDate,
 		PaidAt:                   payment.PaidAt,
 		ExpiredAt:                payment.ExpiredAt,
 		ExpiresAt:                payment.ExpiresAt,
