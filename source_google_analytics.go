@@ -6,9 +6,9 @@ import (
 
 type SourceGoogleAnalytics struct {
 	Date                      time.Time `gorm:"primaryKey;type:date" json:"date"`
-	Active1DayUsers           int       `json:"active1DayUsers"`
-	Active28DayUsers          int       `json:"active28DayUsers"`
-	Active7DayUsers           int       `json:"active7DayUsers"`
+	Active1DayUsers           int       `gorm:"column:active_1_day_users" json:"active1DayUsers"`
+	Active28DayUsers          int       `gorm:"column:active_28_day_users" json:"active28DayUsers"`
+	Active7DayUsers           int       `gorm:"column:active_7_day_users" json:"active7DayUsers"`
 	AverageSessionDuration    float64   `json:"averageSessionDuration"`
 	EngagedSessions           int       `json:"engagedSessions"`
 	EngagementRate            float64   `json:"engagementRate"`
