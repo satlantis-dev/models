@@ -14,6 +14,10 @@ var (
 	OrderPaid      OrderStatus = "paid"
 	OrderCancelled OrderStatus = "cancelled"
 	OrderRefunded  OrderStatus = "refunded"
+	// OrderAwaitingApproval is a paid order on a gated or full event, taken
+	// without payment while its RSVP waits for the host's approval or a free
+	// seat. It becomes pending, with a PaymentDueAt, once the guest is in.
+	OrderAwaitingApproval OrderStatus = "awaiting_approval"
 )
 
 type TicketStatus string
@@ -116,9 +120,13 @@ type CalendarEventOrder struct {
 	Coupon               *Coupon                  `gorm:"foreignKey:CouponID;constraint:OnDelete:SET NULL" json:"coupon,omitempty"`
 	CouponCode           *string                  `gorm:"size:64" json:"couponCode,omitempty"`
 	CouponDiscountAmount *int64                   `gorm:"type:bigint" json:"couponDiscountAmount,omitempty"`
-	CreatedAt            time.Time                `gorm:"index:idx_ticket_orders_status_created,priority:2" json:"-"`
-	UpdatedAt            time.Time                `json:"-"`
-	DeletedAt            gorm.DeletedAt           `gorm:"index" json:"-"`
+	// PaymentDueAt is set on an order that waited for approval (see
+	// OrderAwaitingApproval) once the guest is approved or promoted: their seat
+	// is held until then, and the order is cancelled if still unpaid.
+	PaymentDueAt *time.Time     `gorm:"index" json:"paymentDueAt,omitempty"`
+	CreatedAt    time.Time      `gorm:"index:idx_ticket_orders_status_created,priority:2" json:"-"`
+	UpdatedAt    time.Time      `json:"-"`
+	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 type CalendarEventOrderItem struct {

@@ -19,8 +19,9 @@ const (
 	// VerificationTokenPurposeInvite is a login link in an invitation
 	// (community member/admin, event attendee/cohost/speaker, calendar contributor).
 	VerificationTokenPurposeInvite VerificationTokenPurpose = "invite"
-	// VerificationTokenPurposePaymentLink is a login link in a community
-	// membership payment link email.
+	// VerificationTokenPurposePaymentLink is a login link in a payment link
+	// email: a community membership payment link, or an approved event ticket
+	// order awaiting payment.
 	VerificationTokenPurposePaymentLink VerificationTokenPurpose = "payment_link"
 )
 
