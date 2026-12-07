@@ -148,6 +148,10 @@ type CalendarEventOrderItem struct {
 	Coupon                *Coupon                           `gorm:"foreignKey:CouponID;constraint:OnDelete:SET NULL" json:"coupon,omitempty"`
 	CouponDiscountAmount  *int64                            `gorm:"type:bigint" json:"couponDiscountAmount,omitempty"`
 	CouponDiscountPercent *uint                             `json:"couponDiscountPercent,omitempty"`
+	// DisplayOriginalPrice and DisplayCouponDiscount are OriginalPrice and CouponDiscountAmount
+	// in PriceCurrency (minor units), so a line paid in sats can show its fiat price and discounts.
+	DisplayOriginalPrice  *int64 `gorm:"type:bigint" json:"displayOriginalPrice,omitempty"`
+	DisplayCouponDiscount *int64 `gorm:"type:bigint" json:"displayCouponDiscount,omitempty"`
 	// FulfilledQuantity counts the add-on units handed over (always 0 for ticket lines, whose
 	// tickets are checked in instead); FulfilledAt is when it last changed.
 	FulfilledQuantity uint           `gorm:"not null;default:0" json:"fulfilledQuantity"`
