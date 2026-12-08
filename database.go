@@ -29,6 +29,7 @@ var DatabaseModels = []interface{}{
 	CalendarEventType{},
 	CalendarEvent{},
 	CalendarEventAnnouncement{},
+	CalendarEventAnnouncementDelivery{},
 	CalendarEventDraft{},
 	CalendarEventCohost{},
 	CalendarEventSpeaker{},
