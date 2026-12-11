@@ -38,6 +38,7 @@ type Community struct {
 	ChatLinks              *datatypes.JSON               `gorm:"type:jsonb" json:"chatLinks,omitempty"`
 	ThemeID                *uint                         `gorm:"index" json:"themeId,omitempty"`
 	Theme                  *Theme                        `gorm:"foreignKey:ThemeID;constraint:OnDelete:SET NULL;" json:"theme,omitempty"`
+	FontStyle              *string                       `gorm:"type:varchar(32)" json:"fontStyle,omitempty"` // Optional page font style slug (see FontStyles); NULL = the default
 	WhopID                 *string                       `gorm:"type:varchar(20);uniqueIndex" json:"whopId,omitempty"`
 	AccountStripeConnectID *uint                         `gorm:"index" json:"accountStripeConnectId,omitempty"`
 	AccountStripeConnect   *AccountStripeConnect         `gorm:"foreignKey:AccountStripeConnectID;constraint:OnDelete:SET NULL;" json:"accountStripeConnect,omitempty"`
