@@ -38,6 +38,9 @@ type Note struct {
 	RepostedNoteID     *uint      `gorm:"index" json:"repostedNoteId"`
 	RepostedNote       *Note      `gorm:"constraint:OnDelete:CASCADE" json:"reposted_note" swaggerignore:"true"`
 	CreatedOnSatlantis bool       `gorm:"index:idx_notes_satlantis_created_at,priority:1;index:notes_created_on_satlantis_type_account_id_created_at_idx,priority:1" json:"createdOnSatlantis"`
+	// When the author last edited the note's text (an event comment, reply or sent announcement);
+	// null if never edited. CreatedAt stays the original posting time.
+	EditedAt *time.Time `json:"editedAt"`
 }
 
 type NoteWithClosure struct {
