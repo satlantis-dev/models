@@ -64,6 +64,7 @@ var DatabaseModels = []interface{}{
 	CommunityWalletWithdrawal{},
 	CommunityWalletTransaction{},
 	CommunityNewsletter{},
+	CommunityNewsletterDelivery{},
 	AccountCommunityRole{},
 	// Collection related:
 	Collection{},
