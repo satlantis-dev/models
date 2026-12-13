@@ -137,6 +137,7 @@ var DatabaseModels = []interface{}{
 	SourceCountryStats{},
 	SourceFacts{},
 	SourceGoogleAnalytics{},
+	SourceGoogleAnalyticsCountry{},
 	SourceLocationsOsm{},
 	SourceLocationsAll{},
 	SourceNumbeo{},
