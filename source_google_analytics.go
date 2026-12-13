@@ -26,4 +26,10 @@ type SourceGoogleAnalytics struct {
 	UserEngagementDuration    float64   `json:"userEngagementDuration"`
 	TopPages                  string    `gorm:"type:jsonb" json:"topPages"`
 	SessionsSignedIn          int       `json:"sessionsSignedIn"`
+	// Users GA saw signed in (signedInWithUserId = yes) at least once on the day and
+	// in the 7 and 28 days ending on it: the signed-in part of Active1DayUsers,
+	// Active7DayUsers and Active28DayUsers. GA tracks them from 2024-12-23.
+	SignedIn1DayUsers  int `gorm:"column:signed_in_1_day_users" json:"signedIn1DayUsers"`
+	SignedIn7DayUsers  int `gorm:"column:signed_in_7_day_users" json:"signedIn7DayUsers"`
+	SignedIn28DayUsers int `gorm:"column:signed_in_28_day_users" json:"signedIn28DayUsers"`
 }
