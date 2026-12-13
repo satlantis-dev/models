@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/lib/pq"
 	"gorm.io/gorm"
 )
 
@@ -32,6 +33,10 @@ type CommunityNewsletter struct {
 	CreatedAt    time.Time        `gorm:"autoCreateTime" json:"createdAt"`
 	UpdatedAt    time.Time        `gorm:"autoUpdateTime" json:"updatedAt"`
 	DeletedAt    *gorm.DeletedAt  `gorm:"index" json:"-"`
+
+	// Segments it was sent to: membership tier IDs, 0 = prospects (members with no tier). Members of
+	// these segments can read it; sending it again to more segments adds to the list.
+	AudienceTierIDs pq.Int32Array `gorm:"type:integer[]" json:"audienceTierIds,omitempty"`
 }
 
 func (CommunityNewsletter) TableName() string {
