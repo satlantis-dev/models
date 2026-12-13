@@ -37,6 +37,10 @@ type CommunityNewsletter struct {
 	// Segments it was sent to: membership tier IDs, 0 = prospects (members with no tier). Members of
 	// these segments can read it; sending it again to more segments adds to the list.
 	AudienceTierIDs pq.Int32Array `gorm:"type:integer[]" json:"audienceTierIds,omitempty"`
+
+	// Whether it is listed on the community page for members (of the tiers it was sent to). Hidden
+	// newsletters are still emailed; only the member page leaves them out.
+	ToMemberView bool `gorm:"not null;default:true" json:"toMemberView"`
 }
 
 func (CommunityNewsletter) TableName() string {
