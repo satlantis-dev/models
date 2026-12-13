@@ -15,9 +15,9 @@ type CommunityMembershipTier struct {
 	Description           *string                       `gorm:"type:text" json:"description,omitempty"`
 	MemberGreeting        *string                       `gorm:"type:text" json:"memberGreeting,omitempty"` // Overrides the community's member greeting (Community.Blurb) for members of this tier
 	ButtonText            *string                       `gorm:"type:varchar(20)" json:"buttonText,omitempty"`
-	ChatLinks             map[string]string             `gorm:"type:jsonb;serializer:json" json:"chatLinks,omitempty"` // Overrides the community's chat links (Community.ChatLinks) for members of this tier when not empty
-	RegistrationQuestions *RegistrationQuestionsPayload `gorm:"type:jsonb;serializer:json" json:"registrationQuestions,omitempty"`
-	ExternalStep          *ExternalStep                 `gorm:"type:jsonb;serializer:json" json:"externalStep,omitempty"` // Optional extra step in the join flow (e.g. booking a call); applicants confirm it with a checkbox
+	ChatLinks             map[string]string             `gorm:"type:jsonb;serializer:json" json:"chatLinks,omitempty"`             // Overrides the community's chat links (Community.ChatLinks) for members of this tier when not empty
+	RegistrationQuestions *RegistrationQuestionsPayload `gorm:"type:jsonb;serializer:json" json:"registrationQuestions,omitempty"` // With ExternalStep: when either is set the tier overrides the community defaults (Community.RegistrationQuestions / ExternalStep); when both are nil it uses them
+	ExternalStep          *ExternalStep                 `gorm:"type:jsonb;serializer:json" json:"externalStep,omitempty"`          // Optional extra step in the join flow (e.g. booking a call); applicants confirm it with a checkbox
 	IsGated               bool                          `gorm:"not null;default:false" json:"isGated"`
 	IsHidden              bool                          `gorm:"not null;default:false" json:"isHidden"`
 	IsPaid                bool                          `gorm:"not null;default:false" json:"isPaid"`

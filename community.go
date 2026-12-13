@@ -24,7 +24,11 @@ type Community struct {
 	Notice       *string         `gorm:"type:text" json:"notice,omitempty"`
 	// TermsAndConditions is the community's terms and conditions text. When set,
 	// a membership request must accept them (CommunityMembershipRequest.TermsAcceptedAt).
-	TermsAndConditions     *string                       `gorm:"type:text" json:"termsAndConditions,omitempty"`
+	TermsAndConditions *string `gorm:"type:text" json:"termsAndConditions,omitempty"`
+	// RegistrationQuestions and ExternalStep are the community-wide registration defaults. They are
+	// copied onto every tier that doesn't customise its own (CommunityMembershipTier.CustomRegistration).
+	RegistrationQuestions  *RegistrationQuestionsPayload `gorm:"type:jsonb;serializer:json" json:"registrationQuestions,omitempty"`
+	ExternalStep           *ExternalStep                 `gorm:"type:jsonb;serializer:json" json:"externalStep,omitempty"`
 	Newsletters            *[]CommunityNewsletter        `gorm:"foreignKey:CommunityID;constraint:OnDelete:CASCADE;" json:"newsletters,omitempty"`
 	Admins                 *[]AccountMiniDTO             `gorm:"-" json:"admins,omitempty"`
 	Members                *[]CommunityMember            `gorm:"foreignKey:CommunityID;constraint:OnDelete:CASCADE;" json:"members,omitempty"`
