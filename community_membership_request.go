@@ -48,14 +48,18 @@ type CommunityMembershipRequest struct {
 	RegistrationAnswers *RegistrationAnswersPayload      `gorm:"type:jsonb;serializer:json" json:"registrationAnswers,omitempty"`
 	// TermsAcceptedAt is when the requester accepted the community's terms and
 	// conditions; nil when the community had none at the time.
-	TermsAcceptedAt     *time.Time      `gorm:"type:timestamptz" json:"termsAcceptedAt,omitempty"`
-	ReviewedByAccountID *uint           `gorm:"index" json:"reviewedByAccountId,omitempty"`
-	ReviewedByAccount   *AccountDTO     `gorm:"foreignKey:ReviewedByAccountID;constraint:OnDelete:SET NULL;" json:"reviewedByAccount,omitempty"`
-	ReviewNotes         *string         `gorm:"type:varchar(500)" json:"reviewNotes,omitempty"`
-	ReviewedAt          *time.Time      `gorm:"type:timestamptz" json:"reviewedAt,omitempty"`
-	CreatedAt           time.Time       `gorm:"autoCreateTime" json:"createdAt"`
-	UpdatedAt           time.Time       `gorm:"autoUpdateTime" json:"updatedAt"`
-	DeletedAt           *gorm.DeletedAt `gorm:"index" json:"-"`
+	TermsAcceptedAt *time.Time `gorm:"type:timestamptz" json:"termsAcceptedAt,omitempty"`
+	// ExternalStepConfirmedAt is when the requester confirmed the requested
+	// tier's external step (e.g. "I have booked my call"); nil when the tier
+	// had none. Self-declared, the organizer verifies it manually.
+	ExternalStepConfirmedAt *time.Time      `gorm:"type:timestamptz" json:"externalStepConfirmedAt,omitempty"`
+	ReviewedByAccountID     *uint           `gorm:"index" json:"reviewedByAccountId,omitempty"`
+	ReviewedByAccount       *AccountDTO     `gorm:"foreignKey:ReviewedByAccountID;constraint:OnDelete:SET NULL;" json:"reviewedByAccount,omitempty"`
+	ReviewNotes             *string         `gorm:"type:varchar(500)" json:"reviewNotes,omitempty"`
+	ReviewedAt              *time.Time      `gorm:"type:timestamptz" json:"reviewedAt,omitempty"`
+	CreatedAt               time.Time       `gorm:"autoCreateTime" json:"createdAt"`
+	UpdatedAt               time.Time       `gorm:"autoUpdateTime" json:"updatedAt"`
+	DeletedAt               *gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 func (CommunityMembershipRequest) TableName() string {

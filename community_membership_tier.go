@@ -17,6 +17,7 @@ type CommunityMembershipTier struct {
 	ButtonText            *string                       `gorm:"type:varchar(20)" json:"buttonText,omitempty"`
 	ChatLinks             map[string]string             `gorm:"type:jsonb;serializer:json" json:"chatLinks,omitempty"` // Overrides the community's chat links (Community.ChatLinks) for members of this tier when not empty
 	RegistrationQuestions *RegistrationQuestionsPayload `gorm:"type:jsonb;serializer:json" json:"registrationQuestions,omitempty"`
+	ExternalStep          *ExternalStep                 `gorm:"type:jsonb;serializer:json" json:"externalStep,omitempty"` // Optional extra step in the join flow (e.g. booking a call); applicants confirm it with a checkbox
 	IsGated               bool                          `gorm:"not null;default:false" json:"isGated"`
 	IsHidden              bool                          `gorm:"not null;default:false" json:"isHidden"`
 	IsPaid                bool                          `gorm:"not null;default:false" json:"isPaid"`
@@ -30,6 +31,15 @@ type CommunityMembershipTier struct {
 	CreatedAt             time.Time                     `gorm:"autoCreateTime" json:"createdAt"`
 	UpdatedAt             time.Time                     `gorm:"autoUpdateTime" json:"updatedAt"`
 	DeletedAt             *gorm.DeletedAt               `gorm:"index" json:"-"`
+}
+
+// ExternalStep is an optional step of a tier's join flow that happens outside
+// Satlantis (e.g. booking an intro call). Completion is self-declared by the
+// applicant and checked manually by the organizer.
+type ExternalStep struct {
+	Title        string `json:"title"`
+	Instructions string `json:"instructions"`
+	URL          string `json:"url"`
 }
 
 func (CommunityMembershipTier) TableName() string {
