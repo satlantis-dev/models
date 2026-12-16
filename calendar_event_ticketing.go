@@ -20,6 +20,22 @@ var (
 	OrderAwaitingApproval OrderStatus = "awaiting_approval"
 )
 
+// OrderSource records how an order was created, so analytics can tell sold,
+// free, discounted and host-issued tickets apart without inferring it from
+// prices and payments. NULL on orders created before the column existed.
+type OrderSource string
+
+var (
+	// OrderSourceCheckout is a guest's own order through checkout or free
+	// registration, whatever it ended up costing.
+	OrderSourceCheckout OrderSource = "checkout"
+	// OrderSourceHostIssued is a complimentary order the host created for a
+	// guest (invite with tickets, add ticket to RSVP, free add-on grant).
+	OrderSourceHostIssued OrderSource = "host_issued"
+	// OrderSourceDoorSale is an order recorded by staff at the door.
+	OrderSourceDoorSale OrderSource = "door_sale"
+)
+
 type TicketStatus string
 
 var (
@@ -115,6 +131,7 @@ type CalendarEventOrder struct {
 	PriceAmount          *int64                   `json:"priceAmount"`
 	Status               OrderStatus              `gorm:"type:varchar(32);default:'pending';index:idx_ticket_orders_status_created,priority:1" json:"status"`
 	RsvpData             datatypes.JSON           `gorm:"type:jsonb" json:"rsvpData,omitempty"`
+	Source               *OrderSource             `gorm:"type:varchar(32)" json:"source,omitempty"`
 	Items                []CalendarEventOrderItem `gorm:"foreignKey:OrderID;constraint:OnDelete:CASCADE" json:"items,omitempty"`
 	CouponID             *uint                    `gorm:"index" json:"couponId,omitempty"`
 	Coupon               *Coupon                  `gorm:"foreignKey:CouponID;constraint:OnDelete:SET NULL" json:"coupon,omitempty"`
