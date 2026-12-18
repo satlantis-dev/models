@@ -17,6 +17,7 @@ const (
 	NotificationTypeEventDiscussion                                 = "calendar_event_discussion"
 	NotificationTypeEventDiscussionMention                          = "calendar_event_discussion_mention"
 	NotificationTypeEventRSVP                                       = "calendar_event_rsvp"
+	NotificationTypeEventSurvey                                     = "calendar_event_survey"
 	NotificationTypeEventUpdate                                     = "calendar_event_update"
 	NotificationTypeEventRsvpGatedRejected                          = "calendar_event_rsvp_gated_rejected"
 	NotificationTypeEventTicketPaymentUnderpaid                     = "calendar_event_ticket_payment_underpaid"
