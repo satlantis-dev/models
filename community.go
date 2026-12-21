@@ -50,6 +50,10 @@ type Community struct {
 	Currency               OrderCurrency                 `gorm:"type:varchar(8);default:'USD'" json:"currency,omitempty"`
 	PaymentMethods         []PaymentMethod               `gorm:"type:jsonb;serializer:json;not null" json:"paymentMethods"`
 	Featured               bool                          `gorm:"default:false;index:idx_community_featured,where:featured = true" json:"featured"`
+	// IsUnlisted keeps the community out of public listings (discover, search,
+	// carousels, nearby, sitemap, other people's profiles); anyone with the link
+	// still sees its page. Set via the api's unlist/relist endpoints.
+	IsUnlisted bool `gorm:"default:false" json:"isUnlisted"`
 }
 
 type CommunityFAQ struct {
@@ -78,6 +82,7 @@ type CommunityDTO struct {
 	UpcomingEventCount *int        `gorm:"-" json:"upcomingEventCount,omitempty"`
 	Calendars          *[]Calendar `json:"calendars,omitempty"`
 	WhopID             *string     `json:"whopId,omitempty"`
+	IsUnlisted         bool        `json:"isUnlisted"`
 	CreatedAt          time.Time   `json:"createdAt"`
 	UpdatedAt          time.Time   `json:"updatedAt"`
 }
@@ -98,6 +103,7 @@ func (c *Community) ToDTO() *CommunityDTO {
 		MemberCount: c.MemberCount,
 		Calendars:   c.Calendars,
 		WhopID:      c.WhopID,
+		IsUnlisted:  c.IsUnlisted,
 		CreatedAt:   c.CreatedAt,
 		UpdatedAt:   c.UpdatedAt,
 	}
