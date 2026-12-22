@@ -54,6 +54,11 @@ type Community struct {
 	// carousels, nearby, sitemap, other people's profiles); anyone with the link
 	// still sees its page. Set via the api's unlist/relist endpoints.
 	IsUnlisted bool `gorm:"default:false" json:"isUnlisted"`
+	// EmailHandle is the local part of the address the community's emails are sent
+	// from (<handle>@community.satlantis.io). Lowercase [a-z0-9], unique across all
+	// communities, deleted ones included, so a handle is never handed to someone
+	// else. The api generates it from the name; NULL until then.
+	EmailHandle *string `gorm:"type:varchar(40);uniqueIndex" json:"emailHandle,omitempty"`
 }
 
 type CommunityFAQ struct {

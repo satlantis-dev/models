@@ -96,6 +96,12 @@ type CalendarEvent struct {
 	AccountStripeConnect             *AccountStripeConnect         `gorm:"foreignKey:AccountStripeConnectID" json:"accountStripeConnect,omitempty"`
 	MultipleTicketsPurchaseAllowedAt *time.Time                    `json:"multipleTicketsPurchaseAllowedAt"`
 	AutoFollow                       CalendarEventAutoFollow       `gorm:"type:varchar(32);not null;default:'owner'" json:"autoFollow"`
+
+	// EmailHandle is the local part of the address emails about the event are sent
+	// from when it isn't part of a community (<handle>@event.satlantis.io).
+	// Lowercase [a-z0-9], unique across all events, deleted ones included. The api
+	// generates it from the title; NULL until then.
+	EmailHandle *string `gorm:"type:varchar(40);uniqueIndex" json:"emailHandle,omitempty"`
 }
 
 type CalendarEventDTO struct {
