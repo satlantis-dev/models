@@ -28,6 +28,14 @@ const (
 	SurveyQuestionMultipleChoice SurveyQuestionType = "multiple_choice" // any of Options
 )
 
+// SurveyRatingStyle is how a rating question shows its five scores.
+type SurveyRatingStyle string
+
+const (
+	SurveyRatingNumbers SurveyRatingStyle = "numbers" // 5 to 1 (default)
+	SurveyRatingEmojis  SurveyRatingStyle = "emojis"  // 🤩 🙂 😕 😞 😡 for 5 to 1
+)
+
 // SurveyQuestion is one question of an event survey. Its ID is stable, so
 // answers stay matched to it even if the label changes while in draft.
 type SurveyQuestion struct {
@@ -36,6 +44,7 @@ type SurveyQuestion struct {
 	Type     SurveyQuestionType `json:"type"`
 	Required bool               `json:"required"`
 	Options  []string           `json:"options,omitempty"` // choice questions only
+	Style    SurveyRatingStyle  `json:"style,omitempty"`   // rating questions only; empty = numbers
 }
 
 // SurveyAnswer is a guest's answer to one question. Value is a number for a
@@ -91,7 +100,7 @@ type CalendarEventSurveyRecipient struct {
 	OpenedAt              *time.Time                 `json:"openedAt,omitempty"` // first open of the email (machine opens ignored)
 	NotificationID        *uint                      `json:"notificationId,omitempty"`
 	Answers               []SurveyAnswer             `gorm:"type:jsonb;serializer:json" json:"answers,omitempty"`
-	RespondedAt           *time.Time                 `json:"respondedAt,omitempty"` // set once; answers are final
+	RespondedAt           *time.Time                 `json:"respondedAt,omitempty"` // set once; answers are final. Answers without it are a partial answer (a rating clicked in the email)
 	CreatedAt             time.Time                  `gorm:"autoCreateTime" json:"createdAt"`
 	UpdatedAt             time.Time                  `gorm:"autoUpdateTime" json:"updatedAt"`
 }
