@@ -160,6 +160,7 @@ var DatabaseModels = []interface{}{
 	PlanSubscription{},
 	PlanSubscriptionChange{},
 	PlanPayment{},
+	OfflineReimbursement{},
 	// OAuth (MCP clients):
 	OAuthClient{},
 	OAuthGrant{},
