@@ -14,6 +14,7 @@ var DatabaseModels = []interface{}{
 	Event{},
 	Tag{},
 	Relay{},
+	NostrEventSource{},
 	// Account related:
 	Account{},
 	Follow{},
