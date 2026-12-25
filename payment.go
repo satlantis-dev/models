@@ -11,6 +11,7 @@ const (
 	OrderCurrencyAUD OrderCurrency = "AUD"
 	OrderCurrencyNZD OrderCurrency = "NZD"
 	OrderCurrencyPYG OrderCurrency = "PYG" // Paraguayan guaraní: no minor unit, amounts are whole guaraníes
+	OrderCurrencyMXN OrderCurrency = "MXN"
 )
 
 type PaymentMethod string
