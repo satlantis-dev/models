@@ -14,6 +14,45 @@ const (
 	OrderCurrencyMXN OrderCurrency = "MXN"
 )
 
+// FiatCurrency describes a fiat currency Satlantis can price and charge in.
+type FiatCurrency struct {
+	Code   OrderCurrency
+	Symbol string
+	// MinorUnits is how many stored (and Stripe) units make one unit of the
+	// currency: 100, or 1 for a zero-decimal currency.
+	MinorUnits int
+	// CardMinimum is Stripe's minimum card charge in minor units
+	// (https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts),
+	// or 0 when no Stripe account settles in the currency.
+	CardMinimum int64
+}
+
+// FiatCurrencies are the supported fiat currencies, in display order. BTC is
+// supported too, but is not listed: its amounts are in sats. To add a currency,
+// add it here, in FIAT_CURRENCY_INFO in api-client (models/ticketing.ts), and
+// in the currencies table, which holds the exchange rates.
+var FiatCurrencies = []FiatCurrency{
+	{Code: OrderCurrencyUSD, Symbol: "$", MinorUnits: 100, CardMinimum: 50},
+	{Code: OrderCurrencyEUR, Symbol: "€", MinorUnits: 100, CardMinimum: 50},
+	{Code: OrderCurrencyCAD, Symbol: "CA$", MinorUnits: 100, CardMinimum: 50},
+	{Code: OrderCurrencyGBP, Symbol: "£", MinorUnits: 100, CardMinimum: 30},
+	{Code: OrderCurrencyAUD, Symbol: "A$", MinorUnits: 100, CardMinimum: 50},
+	{Code: OrderCurrencyNZD, Symbol: "NZ$", MinorUnits: 100, CardMinimum: 50},
+	{Code: OrderCurrencyPYG, Symbol: "₲", MinorUnits: 1},
+	{Code: OrderCurrencyMXN, Symbol: "MX$", MinorUnits: 100, CardMinimum: 1000},
+}
+
+// FiatCurrencyByCode returns the supported fiat currency with that code; false
+// for BTC and any unsupported code.
+func FiatCurrencyByCode(code OrderCurrency) (FiatCurrency, bool) {
+	for _, c := range FiatCurrencies {
+		if c.Code == code {
+			return c, true
+		}
+	}
+	return FiatCurrency{}, false
+}
+
 type PaymentMethod string
 
 const (
