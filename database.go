@@ -173,6 +173,7 @@ var DatabaseModels = []interface{}{
 	Banner{},
 	Currency{},
 	Notification{},
+	SystemAppVersion{},
 	Theme{},
 	VanityPath{},
 	VerificationToken{},
