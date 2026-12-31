@@ -75,6 +75,11 @@ type CommunityMember struct {
 	DeletedAt           *gorm.DeletedAt                    `gorm:"index" json:"-"`
 	InvitedTo           pq.Int32Array                      `gorm:"type:integer[];not null" json:"invitedTo,omitempty"`
 
+	// When the person opted out of the community's newsletters (nil = didn't). For them and the
+	// community's admins only: don't show it to other members. Removing them or
+	// adding them again keeps it.
+	NewsletterUnsubscribedAt *time.Time `gorm:"type:timestamptz" json:"newsletterUnsubscribedAt,omitempty"`
+
 	// AltName, AltEmail, AltPhone, and Memo are admin-only fields: editable by
 	// community admins, but must never be exposed to the member themselves or
 	// to other members - only to endpoints gated on community management
