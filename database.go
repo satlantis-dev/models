@@ -125,7 +125,7 @@ var DatabaseModels = []interface{}{
 	AccountWallet{},
 	AccountWalletTransaction{},
 	AccountStripeConnect{},
-	LightningContact{},
+	Contact{},
 	// Metrics related:
 	Category{},
 	Topic{},
