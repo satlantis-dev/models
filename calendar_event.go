@@ -68,6 +68,7 @@ type CalendarEvent struct {
 	Theme                            *Theme                        `gorm:"foreignKey:ThemeID;constraint:OnDelete:SET NULL;" json:"theme,omitempty"`
 	FontStyle                        *string                       `gorm:"type:varchar(32)" json:"fontStyle,omitempty"`         // Optional page font style slug (see FontStyles); NULL = inherit the community's style (or the default)
 	BackgroundTexture                *string                       `gorm:"type:varchar(32)" json:"backgroundTexture,omitempty"` // Optional page background texture slug (see BackgroundTextures); NULL = inherit the community's texture (or none)
+	SpeakersTitle                    *string                       `gorm:"type:varchar(40)" json:"speakersTitle,omitempty"`     // Heading of the speaker lineup on the event page, at most CalendarEventSpeakersTitleMaxLength characters; NULL = "Speakers"
 	Location                         string                        `json:"location"`
 	CountryCode                      *string                       `gorm:"type:bpchar(2)" json:"countryCode,omitempty"` // countries.code of an in-person event, also without a place; the api sets it from the place or Google place when the location changes (NULL if it can't), then data-pipelines (update_events_country) resolves the NULLs
 	LocationClarification            *string                       `json:"locationClarification,omitempty"`
